@@ -565,11 +565,17 @@ function prepararFormularioCorreo(form) {
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
       if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-      // FormSubmit responde 200 aunque no entregue (p. ej. formulario sin
-      // activar): el resultado real viene en `success`, como texto o booleano.
-      // Sin esto el sitio decia "Gracias" a envios que nunca llegaron.
+      // FormSubmit responde 200 aunque no entregue en ese momento: el resultado
+      // real viene en `success`, como texto o booleano. Con el formulario sin
+      // activar el envio queda retenido y llega al activarlo (paso el
+      // 2026-12-01), asi que no se dice "no se envio" — se avisa que puede
+      // tardar y se deja el correo, sin borrar lo escrito por si lo quieren
+      // mandar a mano.
       const resultado = await respuesta.json().catch(() => ({}));
-      if (String(resultado.success) !== 'true') throw new Error(resultado.message || 'FormSubmit no confirmo el envio');
+      if (String(resultado.success) !== 'true') {
+        avisar(form, `Recibimos tu mensaje, pero podría tardar en llegarnos. Si no te contactamos en unos días, escríbenos a ${correo}.`, false);
+        return;
+      }
       avisar(form, form.dataset.gracias || '¡Gracias! Recibimos tu mensaje.', true);
       form.reset();
     } catch {
