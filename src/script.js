@@ -560,13 +560,13 @@ function prepararFormularioCorreo(form) {
     boton.classList.add('btn--cargando');
     boton.textContent = 'Enviando… puede tardar unos segundos';
 
-    // FormSubmit a veces tarda 15-30 s (medido el 2026-12-01). Sin limite el
+    // FormSubmit a veces tarda mas de 30 s (visto el 2026-12-01). Sin limite el
     // boton se quedaba en "Enviando…" para siempre y la persona creia que la
-    // pagina se trabo. A los 30 s se corta la espera: el envio probablemente
+    // pagina se trabo. A los 60 s se corta la espera: el envio probablemente
     // ya llego al servidor, asi que se usa el aviso de "podria tardar", no el
     // de error, y no se borra lo escrito.
     const control = new AbortController();
-    const limite = setTimeout(() => control.abort(), 30000);
+    const limite = setTimeout(() => control.abort(), 60000);
 
     try {
       const destino = form.dataset.destino || correo;
