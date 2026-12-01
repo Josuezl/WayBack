@@ -50,13 +50,19 @@
   el formato de tabla y _honey es la trampa para bots (invisible; si viene
   llena, el envio se descarta).
 
+  El `action` usa el alias que FormSubmit entrega al activar (en
+  _data/formsubmit.json, fuera del panel) en vez del correo: asi la direccion
+  no queda en el HTML para los bots de spam. Si el panel cambia el correo a
+  uno sin alias, se usa el correo tal cual y FormSubmit pedira activarlo.
+
   `datos` necesita: correo, asunto, boton, gracias,
   campos[{name,label,tipo,requerido,ancho}]
 #}
 {%- macro formulario(datos, id) -%}
+{%- set destino = formsubmit[datos.correo] or datos.correo -%}
 <form class="card card--white form reveal" id="{{ id }}" novalidate
-      method="POST" action="https://formsubmit.co/{{ datos.correo }}"
-      data-correo="{{ datos.correo }}" data-gracias="{{ datos.gracias }}">
+      method="POST" action="https://formsubmit.co/{{ destino }}"
+      data-correo="{{ datos.correo }}" data-destino="{{ destino }}" data-gracias="{{ datos.gracias }}">
   <input type="hidden" name="_subject" value="{{ datos.asunto }}" />
   <input type="hidden" name="_captcha" value="false" />
   <input type="hidden" name="_template" value="table" />
