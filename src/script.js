@@ -558,12 +558,18 @@ function prepararFormularioCorreo(form) {
     boton.textContent = 'Enviando…';
 
     try {
-      const respuesta = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(correo)}`, {
+      const destino = form.dataset.destino || correo;
+      const respuesta = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(destino)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
       });
       if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+      // FormSubmit responde 200 aunque no entregue (p. ej. formulario sin
+      // activar): el resultado real viene en `success`, como texto o booleano.
+      // Sin esto el sitio decia "Gracias" a envios que nunca llegaron.
+      const resultado = await respuesta.json().catch(() => ({}));
+      if (String(resultado.success) !== 'true') throw new Error(resultado.message || 'FormSubmit no confirmo el envio');
       avisar(form, form.dataset.gracias || '¡Gracias! Recibimos tu mensaje.', true);
       form.reset();
     } catch {
