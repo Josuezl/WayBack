@@ -593,6 +593,17 @@ a { color: inherit; text-decoration: none; }
 .form > .form__success { grid-column: 1 / -1; }
 .form__success--error { background: #ffe1e4; color: #a3121f; border-color: #a3121f; }
 .section--cta .form__success { background: #fff; }
+/* Envio en curso: FormSubmit a veces tarda 15-30 s en responder. El circulo
+   (borde con un lado transparente, girando) dice "sigue trabajando" sin
+   imagenes ni librerias. Con movimiento reducido se queda quieto y el texto
+   del boton basta. */
+.btn--cargando { cursor: progress; }
+.btn--cargando::before {
+  content: ""; width: 1em; height: 1em; flex-shrink: 0; border-radius: 50%;
+  border: 3px solid currentColor; border-right-color: transparent;
+  animation: girar .8s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
 
 
 /* ---------- Footer ---------- */
