@@ -554,8 +554,19 @@ function prepararFormularioCorreo(form) {
 
     const boton = form.querySelector('button[type="submit"]');
     const etiqueta = boton.textContent;
+    const pendiente = `Recibimos tu mensaje, pero podría tardar en llegarnos. Si no te contactamos en unos días, escríbenos a ${correo}.`;
+    form.querySelector('.form__success')?.remove();
     boton.disabled = true;
-    boton.textContent = 'Enviando…';
+    boton.classList.add('btn--cargando');
+    boton.textContent = 'Enviando… puede tardar unos segundos';
+
+    // FormSubmit a veces tarda 15-30 s (medido el 2026-12-01). Sin limite el
+    // boton se quedaba en "Enviando…" para siempre y la persona creia que la
+    // pagina se trabo. A los 30 s se corta la espera: el envio probablemente
+    // ya llego al servidor, asi que se usa el aviso de "podria tardar", no el
+    // de error, y no se borra lo escrito.
+    const control = new AbortController();
+    const limite = setTimeout(() => control.abort(), 30000);
 
     try {
       const destino = form.dataset.destino || correo;
@@ -563,6 +574,7 @@ function prepararFormularioCorreo(form) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        signal: control.signal,
       });
       if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
       // FormSubmit responde 200 aunque no entregue en ese momento: el resultado
@@ -573,15 +585,18 @@ function prepararFormularioCorreo(form) {
       // mandar a mano.
       const resultado = await respuesta.json().catch(() => ({}));
       if (String(resultado.success) !== 'true') {
-        avisar(form, `Recibimos tu mensaje, pero podría tardar en llegarnos. Si no te contactamos en unos días, escríbenos a ${correo}.`, false);
+        avisar(form, pendiente, false);
         return;
       }
       avisar(form, form.dataset.gracias || '¡Gracias! Recibimos tu mensaje.', true);
       form.reset();
-    } catch {
-      avisar(form, `No pudimos enviar el mensaje. Escríbenos a ${correo}.`, false);
+    } catch (error) {
+      if (error.name === 'AbortError') avisar(form, pendiente, false);
+      else avisar(form, `No pudimos enviar el mensaje. Escríbenos a ${correo}.`, false);
     } finally {
+      clearTimeout(limite);
       boton.disabled = false;
+      boton.classList.remove('btn--cargando');
       boton.textContent = etiqueta;
     }
   });
