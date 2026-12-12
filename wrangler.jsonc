@@ -1,0 +1,13 @@
+// Publicación en Cloudflare Workers (archivos estáticos). Reemplaza al VPS jz-prod-01.
+// GitHub Actions compila `_site/` con Eleventy y corre `wrangler deploy` en cada push a main
+// (incluidos los guardados del panel /admin).
+{
+  "name": "waybackoficial-org",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./_site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}

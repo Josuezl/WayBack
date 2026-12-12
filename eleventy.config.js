@@ -7,6 +7,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ 'src/script.js': 'script.js' });
   eleventyConfig.addPassthroughCopy({ 'src/assets': 'assets' });
   eleventyConfig.addPassthroughCopy({ 'src/robots.txt': 'robots.txt' });
+  // Encabezados de seguridad para Cloudflare Workers (antes los ponía nginx).
+  eleventyConfig.addPassthroughCopy({ 'src/_headers': '_headers' });
 
   // El panel de Decap: HTML, configuracion y tema. Se copian sin tocar porque
   // Decap los lee crudos desde el navegador.
